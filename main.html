@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TerserahGua</title>
+<style>
+*{box-sizing:border-box}
+body{
+  font-family:"Segoe UI",Roboto,Arial,sans-serif;
+  background:#eaf1f9;
+  color:#333;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  min-height:100vh;
+  margin:0;
+  padding:20px
+}
+h1{
+  font-size:1.8rem;
+  color:#1a73e8;
+  margin-bottom:20px;
+  text-align:center;
+  letter-spacing:.5px
+}
+#test-area{
+  background:#fff;
+  border-radius:12px;
+  box-shadow:0 4px 20px rgba(0,0,0,.15);
+  padding:35px 40px;
+  width:80%;
+  max-width:1000px;
+  transition:all .3s ease;
+  display:flex;
+  flex-direction:column;
+  align-items:center
+}
+#timer{
+  font-size:1.1rem;
+  color:#555;
+  margin-bottom:10px;
+  text-align:center
+}
+#word-box{
+  border:2px solid #d0d7e2;
+  border-radius:6px;
+  padding:25px;
+  min-height:150px;
+  max-height:240px;
+  overflow-y:auto;
+  background:#f9fbfd;
+  display:flex;
+  flex-wrap:wrap;
+  gap:10px;
+  margin-bottom:25px;
+  width:100%
+}
+.word{
+  font-size:1.3rem;
+  color:#000;
+  padding:3px 5px
+}
+.active{
+  background:rgba(26,115,232,.1);
+  border-radius:4px;
+  padding:3px 7px
+}
+.correct{color:#28a745}
+.wrong{color:#e63946;text-decoration:line-through}
+#input{
+  width:100%;
+  padding:15px;
+  font-size:1.2rem;
+  border:2px solid #cfd8e3;
+  border-radius:8px;
+  outline:none;
+  background:#fff;
+  color:#333;
+  text-align:center;
+  transition:border .2s
+}
+#input:focus{border-color:#1a73e8}
+#result{
+  margin-top:20px;
+  font-size:1.1rem;
+  text-align:center;
+  color:#222
+}
+#restart{
+  margin-top:25px;
+  background:#1a73e8;
+  color:#fff;
+  border:none;
+  padding:14px 28px;
+  font-size:1.1rem;
+  border-radius:8px;
+  cursor:pointer;
+  transition:background .2s
+}
+#restart:hover{background:#0f5edc}
+.char{
+  display:inline-block;
+  white-space:pre
+}
+@media(max-width:768px){
+  #test-area{width:95%;padding:25px 20px}
+  .word{font-size:1.1rem}
+  #input{font-size:1rem}
+}
+</style>
+</head>
+<body>
+<div id="test-area">
+  <h1>fingerTesting</h1>
+  <div id="timer">Waktu tersisa: <span id="time">60</span> detik</div>
+  <div id="word-box"></div>
+  <input type="text" id="input" placeholder="Mulai mengetik di sini..." disabled>
+  <div id="result"></div>
+  <button id="restart">Mulai Ulang</button>
+</div>
+<script>
+const words = [
+  "buku","meja","kursi","pintu","jendela","rumah","sekolah","guru","murid","belajar","menulis","membaca","menggambar","berlari","bermain","memasak","mandi","tidur","bangun","makan","minum","menyapu","membersihkan","menyiram","berbicara","mendengarkan","melihat","berjalan","berdiri","duduk",
+  "bola","mobil","motor","roda","jalan","atap","dinding","lantai","komputer","telepon","jam","lampu","tas","sepatu","baju","celana","topi","pena","penghapus","kaca",
+  "air","api","tanah","angin","laut","gunung","hutan","sungai","danau","awan","matahari","bulan","bintang","bunga","daun","buah","pohon","rumput","hewan","ikan",
+  "burung","ayam","sapi","kambing","kuda","kucing","anjing","ular","gajah","harimau","macan","monyet","bebek","kerbau","lebah","semut","labalaba","paus","jerapah","kelinci",
+  "tangan","kaki","mata","hidung","mulut","telinga","rambut","kepala","leher","bahu","dada","punggung","perut","lutut","siku","jari","tulang","kulit","gigi","lidah",
+  "mengetik","menggambar","menulis","membaca","memasak","memotong","menjahit","mendengar","melihat","berlari","berenang","menyanyi","menari","berbicara","berpikir","belajar","mengajar","mengangkat","mendorong","menarik",
+  "membuka","menutup","menyapu","mengepel","mencuci","membeli","menjual","mengambil","menaruh","menyimpan","memegang","menunjuk","menggigit","menyentuh","mencium","menatap","mendaki","menurun","menimbang","menjahit",
+  "mengecat","membangun","merusak","memperbaiki","mengemudi","menyetir","mengendarai","memandu","menunggu","mengantar","menyapa","mengundang","mengirim","menerima","menyusun","membongkar","menyambung","memutus","menghitung","mengedit",
+  "merekam","memotret","melukis","merajut","membentuk","merancang","merakit","menggabung","membagi","mencampur","menyaring","menanak","menggoreng","merebus","membakar","mengupas","mengiris","menyendok","menuang","menyajikan",
+  "menelan","mengunyah","meneguk","mengelap","menyeka","menyemprot","menyemai","menanam","memetik","menyimpan","membawa","memindah","menurunkan","menaikkan","menyebar","menggulung","melipat","mengemas","membungkus","mengeluarkan",
+  "memasukkan","menaruh","mengambil","menggantung","kertas","rak","kalender","penggaris","spidol","papan","tisu","bendera","televisi","radio","handphone","tablet","laptop","printer","scanner","kamera","keyboard","mouse",
+  "speaker","mikrofon","monitor","modem","proyektor","charger","kabel","colokan","stopkontak","kulkas","kompor","panci","wajan","pisau","sendok","garpu","piring","gelas","mangkuk","teko",
+  "dispenser","sapu","pel","ember","gayung","kain","handuk","sabun","sikat","sampo","pasta","sisir","bedak","parfum","deodoran","krim","lipstik","airbersih","airpanas","airdingin",
+  "busa","bajutidur","selimut","bantal","kasur","guling","sprei","lemari","weker","kipas","ac","remote","karpet","gorden","lukisan","vas","foto","bingkai","tanaman","mejamakan",
+  "kursimakan","piringsaji","sendokmakan","garpumakan","gelasair","tekoair","nampan","berdoa","beribadah","mengaji","menghafal","bersyukur","berterimakasih","memintamaaf","memberimaaf","membantu","menolong","menemani","menghibur","menyemangati",
+  "menguatkan","menasihati","mengajari","mengikuti","teman","saudara","ayah","ibu","adik","kakak","kakek","nenek","paman","bibi","sepupu","tetangga","rekan","bos","pelanggan","penjual",
+  "pembeli","pengemudi","penumpang","penjaga","petugas","polisi","dokter","perawat","peneliti","pegawai","petani","nelayan","pedagang","pengrajin","seniman","penyanyi","penari","pelukis","penulis","penerjemah",
+  "fotografer","wartawan","arsitek","desainer","teknisi","montir","sopir","pilot","pramugari","tentara","komandan","satpam","pemadam","relawan","kantor","kampus","puskesmas","pasar","toko","terminal",
+  "stasiun","bandara","pelabuhan","kebun","sawah","ladang","desa","kota","balai","gedung","jalanraya","trotoar","jembatan","lapangan","halaman","lapak","kursus","kelas","laboratorium","perpustakaan",
+  "bengkel","restoran","kantin","warung","kafe","bioskop","teater","museum","kuil","masjid","gereja","wihara","klenteng","kuburan","taman","pasir","pantai","bukit","lembah","guagua"
+];
+const wordBox=document.getElementById("word-box");
+const input=document.getElementById("input");
+const timerEl=document.getElementById("time");
+const resultEl=document.getElementById("result");
+const restartBtn=document.getElementById("restart");
+let time=60,timer,index=0,correct=0,wrong=0,started=false;
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function renderWord(w){const s=document.createElement("span");s.classList.add("word");for(let c of w){const ch=document.createElement("span");ch.textContent=c;ch.classList.add("char");s.appendChild(ch)}return s}
+function init(){const r=shuffle([...words,...words]).slice(0,100);wordBox.innerHTML="";r.forEach((w,i)=>{const s=renderWord(w);if(i===0)s.classList.add("active");wordBox.appendChild(s)});input.disabled=false;input.value="";input.focus();resultEl.textContent="";correct=0;wrong=0;index=0;time=60;started=false;timerEl.textContent=time;clearInterval(timer)}
+function startTimer(){started=true;timer=setInterval(()=>{time--;timerEl.textContent=time;if(time<=0)endGame()},1000)}
+function endGame(){clearInterval(timer);input.disabled=true;const t=correct+wrong;const wpm=correct;const acc=t?((correct/t)*100).toFixed(1):0;resultEl.innerHTML=`<b>WPM:</b> ${wpm} | <b>Akurasi:</b> ${acc}% | Benar: ${correct} | Salah: ${wrong}`}
+input.addEventListener("input",e=>{if(!started)startTimer();const wordEls=document.querySelectorAll(".word");const current=wordEls[index];if(!current)return;const chars=current.querySelectorAll(".char");const typed=e.target.value.trim();const target=current.textContent;for(let i=0;i<chars.length;i++){if(i<typed.length){chars[i].style.color=typed[i]===target[i]?"#1a73e8":"#e63946"}else{chars[i].style.color="#888"}}if(e.target.value.endsWith(" ")){if(typed===target){current.classList.add("correct");correct++}else{current.classList.add("wrong");wrong++}current.classList.remove("active");index++;if(wordEls[index])wordEls[index].classList.add("active");e.target.value=""}})
+restartBtn.addEventListener("click",init);
+window.onload=init;
+</script>
+</body>
+</html>
